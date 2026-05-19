@@ -4,18 +4,33 @@ import * as os from "os";
 import * as path from "path";
 
 export function openInIterm(projectPath: string): void {
-  // Escape backslashes and double-quotes to prevent AppleScript injection
   const safePath = projectPath.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
+  // Launch iTerm2 via open -a if not running (avoids Automation permission requirement for launching)
+  let itermWasRunning = true;
+  try {
+    execSync('pgrep -x "iTerm2"', { stdio: "ignore" });
+  } catch {
+    itermWasRunning = false;
+    execSync("open -a iTerm2");
+    // Poll until iTerm2 process appears (max 5 seconds)
+    let ready = false;
+    for (let i = 0; i < 10 && !ready; i++) {
+      execSync("sleep 0.5");
+      try {
+        execSync('pgrep -x "iTerm2"', { stdio: "ignore" });
+        ready = true;
+      } catch {
+        // still starting
+      }
+    }
+    // Extra pause for iTerm2's AppleScript handler to initialise
+    execSync("sleep 0.5");
+  }
+
   const script = `
-set itermWasRunning to (application "iTerm2" is running)
 tell application "iTerm2"
   activate
-end tell
-if not itermWasRunning then
-  delay 1
-end if
-tell application "iTerm2"
   set newWindow to (create window with default profile)
   tell current session of newWindow
     write text "cd ${safePath} && claude"
@@ -35,7 +50,7 @@ end tell
     try {
       fs.unlinkSync(tmpFile);
     } catch {
-      // Ignore cleanup errors
+      // ignore cleanup errors
     }
   }
 }
