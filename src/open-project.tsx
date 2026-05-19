@@ -15,10 +15,11 @@ export default function Command() {
   async function handleOpen(projectPath: string) {
     try {
       openInIterm(projectPath);
-    } catch {
+    } catch (err) {
       await showToast({
         style: Toast.Style.Failure,
-        title: "Could not open iTerm2 — is it installed?",
+        title: "Could not open iTerm2",
+        message: err instanceof Error ? err.message : String(err),
       });
     }
   }

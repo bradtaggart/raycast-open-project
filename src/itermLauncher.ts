@@ -10,7 +10,7 @@ export function openInIterm(projectPath: string): void {
   try {
     execSync('pgrep -x "iTerm2"', { stdio: "ignore" });
   } catch {
-    execSync("open -a iTerm2");
+    execSync("open -b com.googlecode.iterm2");
   }
 
   // Poll until iTerm2 is actually responding to AppleScript (process running ≠ AppleScript ready)
