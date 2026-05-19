@@ -6,10 +6,12 @@ import * as path from "path";
 export function openInIterm(projectPath: string): void {
   const safePath = projectPath.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
-  // Launch iTerm2 via open -a if not running (avoids Automation permission requirement for launching)
+  // Launch iTerm2 via bundle ID if not running (avoids Automation permission requirement)
+  let itermWasRunning = true;
   try {
     execSync('pgrep -x "iTerm2"', { stdio: "ignore" });
   } catch {
+    itermWasRunning = false;
     execSync("open -b com.googlecode.iterm2");
   }
 
@@ -25,10 +27,15 @@ export function openInIterm(projectPath: string): void {
     }
   }
 
+  // Cold start: iTerm2 already opened one default window — reuse it instead of creating a second
+  const windowSetup = itermWasRunning
+    ? `set newWindow to (create window with default profile)`
+    : `set newWindow to current window`;
+
   const script = `
 tell application "iTerm2"
   activate
-  set newWindow to (create window with default profile)
+  ${windowSetup}
   tell current session of newWindow
     write text "cd ${safePath} && claude"
     set rightSession to (split vertically with default profile)
