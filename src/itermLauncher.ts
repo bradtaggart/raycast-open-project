@@ -8,17 +8,21 @@ export function openInIterm(projectPath: string): void {
   const safePath = projectPath.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
   const script = `
+set itermWasRunning to (application "iTerm2" is running)
 tell application "iTerm2"
   activate
+end tell
+if not itermWasRunning then
+  delay 1
+end if
+tell application "iTerm2"
   set newWindow to (create window with default profile)
-  tell newWindow
-    tell current session
-      write text "cd ${safePath} && claude"
-    end tell
+  tell current session of newWindow
+    write text "cd ${safePath} && claude"
     set rightSession to (split vertically with default profile)
-    tell rightSession
-      write text "cd ${safePath}"
-    end tell
+  end tell
+  tell rightSession
+    write text "cd ${safePath}"
   end tell
 end tell
 `;
