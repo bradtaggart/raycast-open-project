@@ -34,6 +34,7 @@ export function NewProjectForm() {
       openInIterm(projectPath);
       await pop();
     } catch {
+      fs.rmSync(projectPath, { recursive: true, force: true });
       await showToast({
         style: Toast.Style.Failure,
         title: "Could not open iTerm2 — is it installed?",
