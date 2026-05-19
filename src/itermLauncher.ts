@@ -7,25 +7,22 @@ export function openInIterm(projectPath: string): void {
   const safePath = projectPath.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
   // Launch iTerm2 via open -a if not running (avoids Automation permission requirement for launching)
-  let itermWasRunning = true;
   try {
     execSync('pgrep -x "iTerm2"', { stdio: "ignore" });
   } catch {
-    itermWasRunning = false;
     execSync("open -a iTerm2");
-    // Poll until iTerm2 process appears (max 5 seconds)
-    let ready = false;
-    for (let i = 0; i < 10 && !ready; i++) {
-      execSync("sleep 0.5");
-      try {
-        execSync('pgrep -x "iTerm2"', { stdio: "ignore" });
-        ready = true;
-      } catch {
-        // still starting
-      }
-    }
-    // Extra pause for iTerm2's AppleScript handler to initialise
+  }
+
+  // Poll until iTerm2 is actually responding to AppleScript (process running ≠ AppleScript ready)
+  let ready = false;
+  for (let i = 0; i < 20 && !ready; i++) {
     execSync("sleep 0.5");
+    try {
+      execSync(`osascript -e 'tell application "iTerm2" to get name'`, { stdio: "ignore" });
+      ready = true;
+    } catch {
+      // not ready yet
+    }
   }
 
   const script = `
