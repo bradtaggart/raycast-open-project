@@ -36,7 +36,12 @@ export default function Command() {
         }
       />
       {projects.length === 0 ? (
-        <List.EmptyView title="No projects found" description={`No directories found in ~/Documents/projects`} />
+        <List.Item
+          key="__empty__"
+          icon={Icon.Info}
+          title="No projects found"
+          subtitle="No directories found in ~/Documents/projects"
+        />
       ) : (
         projects.map((project) => (
           <List.Item
