@@ -1,0 +1,57 @@
+import { Action, ActionPanel, Icon, List, showToast, Toast, useNavigation } from "@raycast/api";
+import { useEffect, useState } from "react";
+import { openInIterm } from "./itermLauncher";
+import { NewProjectForm } from "./NewProjectForm";
+import { Project, scanProjects } from "./projectScanner";
+
+export default function Command() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const { push } = useNavigation();
+
+  useEffect(() => {
+    setProjects(scanProjects());
+  }, []);
+
+  async function handleOpen(projectPath: string) {
+    try {
+      openInIterm(projectPath);
+    } catch {
+      await showToast({
+        style: Toast.Style.Failure,
+        title: "Could not open iTerm2 — is it installed?",
+      });
+    }
+  }
+
+  return (
+    <List>
+      <List.Item
+        key="__create__"
+        icon={Icon.Plus}
+        title="Create new project…"
+        actions={
+          <ActionPanel>
+            <Action title="Create New Project" onAction={() => push(<NewProjectForm />)} />
+          </ActionPanel>
+        }
+      />
+      {projects.length === 0 ? (
+        <List.EmptyView title="No projects found" description={`No directories found in ~/Documents/projects`} />
+      ) : (
+        projects.map((project) => (
+          <List.Item
+            key={project.path}
+            icon={Icon.Folder}
+            title={project.name}
+            subtitle={project.path}
+            actions={
+              <ActionPanel>
+                <Action title="Open with Claude" onAction={() => handleOpen(project.path)} />
+              </ActionPanel>
+            }
+          />
+        ))
+      )}
+    </List>
+  );
+}
