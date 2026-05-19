@@ -12,7 +12,7 @@ describe("scanProjects", () => {
   it("returns sorted list of directories", () => {
     mockedFs.existsSync.mockReturnValue(true);
     mockedFs.readdirSync.mockReturnValue(["zebra", "alpha", "beta"] as any);
-    mockedFs.statSync.mockReturnValue({ isDirectory: () => true } as any);
+    mockedFs.lstatSync.mockReturnValue({ isDirectory: () => true } as any);
 
     const result = scanProjects();
 
@@ -26,9 +26,9 @@ describe("scanProjects", () => {
   it("filters out non-directories", () => {
     mockedFs.existsSync.mockReturnValue(true);
     mockedFs.readdirSync.mockReturnValue(["project", "README.md"] as any);
-    mockedFs.statSync.mockImplementation((p) => ({
-      isDirectory: () => !String(p).endsWith(".md"),
-    } as any));
+    mockedFs.lstatSync
+      .mockReturnValueOnce({ isDirectory: () => true } as any)
+      .mockReturnValueOnce({ isDirectory: () => false } as any);
 
     const result = scanProjects();
 

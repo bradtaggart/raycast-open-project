@@ -9,11 +9,17 @@ export interface Project {
 
 const PROJECTS_DIR = path.join(os.homedir(), "Documents", "projects");
 
-export function scanProjects(): Project[] {
-  if (!fs.existsSync(PROJECTS_DIR)) return [];
+export function scanProjects(dir = PROJECTS_DIR): Project[] {
+  if (!fs.existsSync(dir)) return [];
 
-  return (fs.readdirSync(PROJECTS_DIR) as string[])
-    .filter((name) => fs.statSync(path.join(PROJECTS_DIR, name)).isDirectory())
+  return (fs.readdirSync(dir))
+    .filter((name) => {
+      try {
+        return fs.lstatSync(path.join(dir, name)).isDirectory();
+      } catch {
+        return false;
+      }
+    })
     .sort()
-    .map((name) => ({ name, path: path.join(PROJECTS_DIR, name) }));
+    .map((name) => ({ name, path: path.join(dir, name) }));
 }
